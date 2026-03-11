@@ -1,13 +1,9 @@
-// =============================================
-// VARIABLES GLOBALES
-// =============================================
+// Var
 var map;
 var monumentos = [];
 var loggedIn = false;
 
-// =============================================
-// INICIALIZACION
-// =============================================
+// Inicializacion 
 document.addEventListener('DOMContentLoaded', function () {
     inicializarMapa();
     cargarMonumentos();
@@ -15,9 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
     configurarEventos();
 });
 
-// =============================================
-// MAPA LEAFLET
-// =============================================
+// Mapa
 function inicializarMapa() {
     map = L.map('map').setView([36.7213, -4.4214], 15);
 
@@ -26,9 +20,7 @@ function inicializarMapa() {
     }).addTo(map);
 }
 
-// =============================================
-// FETCH - Cargar monumentos desde el geojson
-// =============================================
+// Fetcheando
 function cargarMonumentos() {
     fetch('/data/monumentos.geojson')
         .then(function (response) {
@@ -44,9 +36,7 @@ function cargarMonumentos() {
         });
 }
 
-// =============================================
-// MARCADORES EN EL MAPA
-// =============================================
+// Puntos
 function pintarMarcadores() {
     monumentos.forEach(function (monumento) {
         var coords = monumento.geometry.coordinates;
@@ -63,9 +53,8 @@ function pintarMarcadores() {
     });
 }
 
-// =============================================
-// LISTADO LATERAL (SIDEBAR)
-// =============================================
+
+// Listado
 function pintarListado() {
     var contenedor = document.getElementById('listado-monumentos');
     contenedor.innerHTML = '';
@@ -85,7 +74,6 @@ function pintarListado() {
 
         item.appendChild(textoDiv);
 
-        // Boton de favorito (solo si logueado)
         if (loggedIn) {
             var btnFav = document.createElement('button');
             btnFav.className = 'btn btn-sm p-0 ms-2';
@@ -98,7 +86,7 @@ function pintarListado() {
                 e.preventDefault();
                 e.stopPropagation();
                 toggleFavorito(id);
-                pintarListado(); // refrescar
+                pintarListado();
             });
 
             item.appendChild(btnFav);
@@ -114,19 +102,15 @@ function pintarListado() {
     });
 }
 
-// =============================================
-// CENTRAR MAPA + SWEETALERT2
-// =============================================
+// Mapa
 function centrarYMostrarInfo(monumento) {
     var coords = monumento.geometry.coordinates;
     var lat = coords[1];
     var lng = coords[0];
     var props = monumento.properties;
 
-    // Centrar mapa con zoom
     map.setView([lat, lng], 17);
 
-    // Mostrar info con SweetAlert2
     Swal.fire({
         title: props.NOMBRE,
         html:
@@ -136,15 +120,14 @@ function centrarYMostrarInfo(monumento) {
             (props.PRECIOS ? '<p><strong>Precios:</strong> ' + props.PRECIOS + '</p>' : ''),
         icon: 'info',
         confirmButtonText: 'Ok',
-        width: '600px'
+        width: '600px',
+        heightAuto: false
     });
 }
 
-// =============================================
-// LOGIN / LOGOUT
-// =============================================
+// loguearse
 function configurarEventos() {
-    // Boton Entrar del modal
+
     document.getElementById('btn-entrar').addEventListener('click', function () {
         var email = document.getElementById('login-email').value;
         var password = document.getElementById('login-password').value;
@@ -197,7 +180,6 @@ function configurarEventos() {
     });
 }
 
-// Comprobar si hay sesion al cargar la pagina
 function comprobarSesion() {
     fetch('/session')
         .then(function (res) { return res.json(); })
@@ -207,7 +189,6 @@ function comprobarSesion() {
         });
 }
 
-// Actualizar botones login/logout y refrescar listado
 function actualizarUI() {
     var btnLogin = document.getElementById('btn-login');
     var btnLogout = document.getElementById('btn-logout');
@@ -220,13 +201,11 @@ function actualizarUI() {
         btnLogout.classList.add('d-none');
     }
 
-    // Refrescar listado para mostrar/ocultar favoritos
     pintarListado();
 }
 
-// =============================================
-// FAVORITOS - LOCALSTORAGE
-// =============================================
+// 
+// favs 
 function getFavoritos() {
     var favs = localStorage.getItem('favoritos');
     return favs ? JSON.parse(favs) : [];
